@@ -3,6 +3,8 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
 const authRoutes = require("./routes/auth.routes");
+const companyRoutes = require("./routes/company.routes");
+const jobRoutes = require("./routes/job.routes");
 
 const app = express();
 
@@ -12,6 +14,8 @@ app.use(cookieParser());
 
 // 👇 Ye line add karo
 app.use("/api/auth", authRoutes);
+app.use("/api/company", companyRoutes);
+app.use("/api/job", jobRoutes);
 
 app.get("/", (req, res) => {
     res.send("Career Platform API is Running 🚀");
