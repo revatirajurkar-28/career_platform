@@ -122,8 +122,121 @@ const getJobById = async(req, res) => {
         });
     }
 };
+
+const updateJob = async(req, res) => {
+    try {
+        const { id } = req.params;
+
+        const company = await prisma.company.findUnique({
+            where: {
+                ownerId: req.user.id,
+            },
+        });
+
+        if (!company) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found",
+            });
+        }
+
+        const job = await prisma.job.findUnique({
+            where: { id },
+        });
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: "Job not found",
+            });
+        }
+
+        if (job.companyId !== company.id) {
+            return res.status(403).json({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        const updatedJob = await prisma.job.update({
+            where: { id },
+            data: req.body,
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Job updated successfully",
+            job: updatedJob,
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error",
+        });
+    }
+};
+
+const deleteJob = async(req, res) => {
+    try {
+        const { id } = req.params;
+
+        const company = await prisma.company.findUnique({
+            where: {
+                ownerId: req.user.id,
+            },
+        });
+
+        if (!company) {
+            return res.status(404).json({
+                success: false,
+                message: "Company not found",
+            });
+        }
+
+        const job = await prisma.job.findUnique({
+            where: { id },
+        });
+
+        if (!job) {
+            return res.status(404).json({
+                success: false,
+                message: "Job not found",
+            });
+        }
+
+        if (job.companyId !== company.id) {
+            return res.status(403).json({
+                success: false,
+                message: "Unauthorized",
+            });
+        }
+
+        await prisma.job.delete({
+            where: { id },
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Job deleted successfully",
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error",
+        });
+    }
+};
+
 module.exports = {
     createJob,
     getAllJobs,
     getJobById,
+    updateJob,
+    deleteJob,
 };
